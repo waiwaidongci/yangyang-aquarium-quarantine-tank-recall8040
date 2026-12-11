@@ -1,0 +1,155 @@
+[
+  {
+    "action": "start-aquarium-full-count",
+    "data": {
+      "session_id": "period-round",
+      "tanks": ["east", "west", "reserve"],
+      "counts": {"east": 2, "west": 5, "reserve": 1}
+    },
+    "expect": {
+      "revision": 1,
+      "already_recorded": false,
+      "counts": {"east": 2, "west": 5, "reserve": 1}
+    }
+  },
+  {
+    "action": "report-aquarium-tank-counts",
+    "data": {
+      "session_id": "period-round",
+      "counts": {"west": 5}
+    },
+    "expect": {
+      "event": "partial",
+      "counts": {"east": 2, "west": 5, "reserve": 1},
+      "retained_tanks": ["east", "reserve"]
+    }
+  },
+  {
+    "action": "get-aquarium-count-baseline",
+    "data": {"session_id": "period-round"},
+    "expect": {
+      "session_id": "period-round",
+      "revision": 2,
+      "counts": {"east": 2, "west": 5, "reserve": 1}
+    }
+  },
+  {
+    "action": "publish-aquarium-count-bulletin",
+    "data": {
+      "issue_id": "2026-W50",
+      "session_id": "period-round",
+      "tanks": ["east", "west", "reserve"],
+      "reserve_tank": "reserve",
+      "sheets": [
+        {"sheet_id": "sheet-1", "counts": {"east": 2, "west": 5, "reserve": 1}},
+        {"sheet_id": "sheet-2", "counts": {"east": 2, "west": 6, "reserve": 2}},
+        {"sheet_id": "sheet-3", "counts": {"east": 3, "west": 5, "reserve": 2}},
+        {"sheet_id": "sheet-4", "counts": {"east": 3, "west": 6, "reserve": 1}}
+      ],
+      "halls": [
+        {"hall_id": "east-hall", "tanks": ["east"], "max_gap": 1},
+        {"hall_id": "west-hall", "tanks": ["west"], "max_gap": 1}
+      ]
+    },
+    "expect": {
+      "created": true,
+      "edition": 1,
+      "announcement": {
+        "issue_id": "2026-W50",
+        "edition": 1,
+        "ranges": [
+          {"hall_id": "east-hall", "low": 2, "high": 2},
+          {"hall_id": "west-hall", "low": 5, "high": 6}
+        ]
+      }
+    }
+  },
+  {
+    "action": "get-bulletin-convention",
+    "data": {"issue_id": "2026-W50"},
+    "expect": {
+      "issue_id": "2026-W50",
+      "edition": 1,
+      "kind": "first"
+    }
+  },
+  {
+    "action": "query-bulletin-announcement",
+    "data": {"issue_id": "2026-W50"},
+    "expect": {
+      "issue_id": "2026-W50",
+      "edition": 1,
+      "ranges": [
+        {"hall_id": "east-hall", "low": 2, "high": 2},
+        {"hall_id": "west-hall", "low": 5, "high": 6}
+      ]
+    }
+  },
+  {
+    "action": "publish-aquarium-count-bulletin",
+    "data": {
+      "issue_id": "2026-W50",
+      "session_id": "period-round",
+      "tanks": ["east", "west", "reserve"],
+      "reserve_tank": "reserve",
+      "sheets": [
+        {"sheet_id": "sheet-1", "counts": {"east": 2, "west": 5, "reserve": 1}},
+        {"sheet_id": "sheet-2", "counts": {"east": 2, "west": 6, "reserve": 2}},
+        {"sheet_id": "sheet-3", "counts": {"east": 3, "west": 5, "reserve": 2}},
+        {"sheet_id": "sheet-4", "counts": {"east": 3, "west": 6, "reserve": 1}}
+      ],
+      "halls": [
+        {"hall_id": "east-hall", "tanks": ["east"], "max_gap": 1},
+        {"hall_id": "west-hall", "tanks": ["west"], "max_gap": 1}
+      ]
+    },
+    "expect": {
+      "created": false,
+      "edition": 1
+    }
+  },
+  {
+    "action": "publish-bulletin-supplement",
+    "data": {
+      "issue_id": "2026-W50",
+      "halls": [
+        {"hall_id": "east-hall", "tanks": ["west"], "max_gap": 1},
+        {"hall_id": "west-hall", "tanks": ["east"], "max_gap": 1}
+      ]
+    },
+    "expect": {
+      "created": true,
+      "edition": 2,
+      "announcement": {
+        "issue_id": "2026-W50",
+        "edition": 2,
+        "ranges": [
+          {"hall_id": "east-hall", "low": 5, "high": 6},
+          {"hall_id": "west-hall", "low": 2, "high": 2}
+        ]
+      }
+    }
+  },
+  {
+    "action": "query-bulletin-announcement",
+    "data": {"issue_id": "2026-W50"},
+    "expect": {
+      "edition": 1,
+      "ranges": [
+        {"hall_id": "east-hall", "low": 2, "high": 2},
+        {"hall_id": "west-hall", "low": 5, "high": 6}
+      ]
+    }
+  },
+  {
+    "action": "query-bulletin-announcement",
+    "data": {"issue_id": "2026-W50", "edition": 2},
+    "expect": {
+      "edition": 2,
+      "ranges": [
+        {"hall_id": "east-hall", "low": 5, "high": 6},
+        {"hall_id": "west-hall", "low": 2, "high": 2}
+      ]
+    }
+  }
+]

@@ -1,0 +1,71 @@
+@base = http://127.0.0.1:8080
+
+### Full-hall count establishes the shared baseline
+
+POST {{base}}/v1/actions/start-aquarium-full-count
+Content-Type: application/json
+
+{
+  "session_id": "round-2026-W50",
+  "tanks": ["east", "west", "reserve"],
+  "counts": {"east": 2, "west": 5, "reserve": 1}
+}
+
+### Patrol only reports recounted tanks; omitted east stays at two
+
+POST {{base}}/v1/actions/report-aquarium-tank-counts
+Content-Type: application/json
+
+{
+  "session_id": "round-2026-W50",
+  "counts": {"west": 6}
+}
+
+### First issue and printing convention
+
+POST {{base}}/v1/actions/publish-aquarium-count-bulletin
+Content-Type: application/json
+
+{
+  "issue_id": "2026-W50",
+  "session_id": "round-2026-W50",
+  "tanks": ["east", "west", "reserve"],
+  "reserve_tank": "reserve",
+  "sheets": [
+    {"sheet_id": "s1", "counts": {"east": 2, "west": 5, "reserve": 1}},
+    {"sheet_id": "s2", "counts": {"east": 2, "west": 6, "reserve": 2}},
+    {"sheet_id": "s3", "counts": {"east": 3, "west": 5, "reserve": 2}},
+    {"sheet_id": "s4", "counts": {"east": 3, "west": 6, "reserve": 1}}
+  ],
+  "halls": [
+    {"hall_id": "east-hall", "tanks": ["east"], "max_gap": 1},
+    {"hall_id": "west-hall", "tanks": ["west"], "max_gap": 1}
+  ]
+}
+
+### Public notice for the original issue number always returns edition 1
+
+GET {{base}}/v1/bulletins/2026-W50
+
+### Full convention with ranges for every candidate sheet
+
+GET {{base}}/v1/bulletins/2026-W50/convention
+
+### Late hall-group change produces a supplement
+
+POST {{base}}/v1/actions/publish-bulletin-supplement
+Content-Type: application/json
+
+{
+  "issue_id": "2026-W50",
+  "halls": [
+    {"hall_id": "east-hall", "tanks": ["west"], "max_gap": 1},
+    {"hall_id": "west-hall", "tanks": ["east"], "max_gap": 1}
+  ]
+}
+
+### Original first notice remains available; supplement needs edition 2
+
+GET {{base}}/v1/bulletins/2026-W50
+GET {{base}}/v1/bulletins/2026-W50?edition=2
+GET {{base}}/v1/bulletins/2026-W50/convention?edition=2

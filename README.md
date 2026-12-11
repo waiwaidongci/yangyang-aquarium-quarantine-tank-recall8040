@@ -9,6 +9,7 @@ python3 --version
 python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
+python3 -m service --db state/bulletin.sqlite3 demo --scenario fixtures/bulletin_demo.json
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
@@ -46,6 +47,9 @@ service/             业务服务包
     dispatches.py      Create recommendations against a precise evidence revision and release only current clean plans.
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
+    aquarium_count.py  Merge partial patrol counts over the last full-hall baseline.
+    bulletin.py        Solve Pareto-safe range conventions and immutable first/supplement prints.
+    announcement.py    Short domain-level compatibility entry point for bulletin operations.
     tank_matching.py   Assign externally classified aquarium holding requests to independent tank circuits.
     workflow.py        Connect measured operation evidence to incident reports and live decisions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
@@ -63,4 +67,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [馆外查数公告与刊印约定](docs/BULLETIN.md)
 - [备份与恢复](docs/OPERATIONS.md)
